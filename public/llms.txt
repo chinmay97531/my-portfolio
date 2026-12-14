@@ -13,12 +13,24 @@
 
 ## Site
 
-- Portfolio: https://chinmaymittal.dev
-- GitHub: https://github.com/chinmay97531
-- LinkedIn: https://www.linkedin.com/in/chinmay-mittal-695825257/
-- LeetCode: https://leetcode.com/u/Chinmay9753
-- Email: chinmaymittal0000@gmail.com
+- [Portfolio](https://chinmaymittal.dev): Personal site
+- [GitHub](https://github.com/chinmay97531): Code and projects
+- [LinkedIn](https://www.linkedin.com/in/chinmay-mittal-695825257/): Professional profile
+- [LeetCode](https://leetcode.com/u/Chinmay9753): Practice profile
+- [Email](mailto:chinmaymittal0000@gmail.com): Contact
+
+## Projects
+
+- [VidMind](https://vidmindai.vercel.app/): RAG chatbot for YouTube videos
+- [TaskFlow](https://frontend-task-management-app-seven.vercel.app/): Task management app
+- [BrainBox](https://brainboxapp.vercel.app/): Second-brain app for links and notes
+- [Learning Management System](https://github.com/chinmay97531/project-frontend-software-engineering): Collaborative learning platform
+- [Food Spoilage Detection](https://github.com/chinmay97531/Food-Spoilage-Frontend): Image classification for food spoilage
+- [Course Selling App](https://github.com/chinmay97531/Backend-for-Course-Selling-App): Course-selling backend
+- [Cartoonizing App](https://github.com/chinmay97531/AnimatingImage): Photo-to-cartoon image processing
+- [Netflix Clone](https://chinmay97531.github.io/Netflix-Clone/): Netflix landing page clone
+- [Code Catch Game](https://code-catch-game.vercel.app/): Browser game for catching code snippets
 
 ## Focus
 
-Builds web and app experiences with React, Next.js, TypeScript, Node.js, and related full-stack technologies. Projects include VidMind, TaskFlow, BrainBox, LMS, and Food Spoilage Detection.
+Builds web and app experiences with React, Next.js, TypeScript, Node.js, FastAPI, and related full-stack and AI technologies.

@@ -55,7 +55,10 @@ export default function Footer() {
                   aria-label={label}
                   className="grid h-12 w-12 place-items-center rounded-xl border border-fg/10 bg-fg/5 text-fg/70 transition-all hover:-translate-y-1 hover:border-accent/50 hover:text-accent"
                 >
-                  <Icon size={20} />
+                  <Icon
+                    size={20}
+                    {...(label === "LeetCode" ? { "aria-hidden": true } : {})}
+                  />
                 </a>
               ))}
             </div>

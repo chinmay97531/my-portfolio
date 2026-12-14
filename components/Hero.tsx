@@ -121,7 +121,7 @@ export default function Hero() {
                   },
                 ]}
               >
-                <SiLeetcode size={19} />
+                <SiLeetcode size={19} aria-hidden />
               </ChartHoverLink>
               <ChartHoverLink
                 href={resumeUrl}
