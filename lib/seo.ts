@@ -13,8 +13,7 @@ import {
 export const siteTitle = `${personName} | ${role} | Thapar`;
 
 export const siteDescription =
-  `${personName} is a software engineer and full-stack developer from ${thaparName}. ` +
-  `Building fast web and app experiences with React, Next.js, and TypeScript. Former Software Engineering Intern at ${zscalerName}.`;
+  `${personName} is a software engineer building fast web and app experiences with React, Next.js, and TypeScript. Thapar graduate, former ${zscalerName} intern.`;
 
 export const siteKeywords = [
   personName,
