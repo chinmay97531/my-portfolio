@@ -28,6 +28,13 @@ export const siteKeywords = [
   "React",
   "Next.js",
   "Portfolio",
+  "FastAPI",
+  "AI Engineer",
+  "Chinmay Mittal FastAPI",
+  "Chinmay Mittal AI Engineer",
+  "Python",
+  "Machine Learning",
+  "RAG",
 ];
 
 export function getPersonJsonLd() {
@@ -39,6 +46,7 @@ export function getPersonJsonLd() {
     image: `${siteUrl}/images/mine.png`,
     email: personEmail,
     jobTitle: role,
+    knowsAbout: ["FastAPI", "AI", "Python", "Machine Learning", "RAG"],
     description: siteDescription,
     alumniOf: {
       "@type": "CollegeOrUniversity",
