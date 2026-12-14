@@ -184,6 +184,7 @@ function ChartHoverLink({
       <div
         id={tooltipId}
         role="tooltip"
+        aria-label={`${label} preview`}
         className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-3 w-[min(92vw,360px)] -translate-x-1/2 opacity-0 transition-all duration-200 ease-out group-hover/chart:pointer-events-auto group-hover/chart:opacity-100 group-focus-within/chart:pointer-events-auto group-focus-within/chart:opacity-100"
       >
         <div className="glass overflow-hidden rounded-2xl border border-fg/10 p-2 shadow-2xl shadow-black/20 ring-1 ring-fg/5 dark:shadow-black/50">
