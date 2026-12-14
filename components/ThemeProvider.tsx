@@ -29,28 +29,45 @@ function applyTheme(theme: Theme) {
   }
 }
 
+function storedTheme(): Theme | null {
+  const stored = window.localStorage.getItem("theme");
+  return stored === "light" || stored === "dark" ? stored : null;
+}
+
+function systemTheme(): Theme {
+  return window.matchMedia("(prefers-color-scheme: dark)").matches
+    ? "dark"
+    : "light";
+}
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>("light");
 
   useEffect(() => {
-    const stored = window.localStorage.getItem("theme");
-    const initial: Theme =
-      stored === "light" || stored === "dark"
-        ? stored
-        : document.documentElement.classList.contains("dark")
-          ? "dark"
-          : "light";
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const resolve = (): Theme => storedTheme() ?? systemTheme();
+    const initial = resolve();
     setThemeState(initial);
     applyTheme(initial);
 
-    const onStorage = (event: StorageEvent) => {
-      if (event.key !== "theme") return;
-      const next: Theme = event.newValue === "dark" ? "dark" : "light";
+    const onSystem = () => {
+      if (storedTheme()) return;
+      const next = systemTheme();
       setThemeState(next);
       applyTheme(next);
     };
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== "theme") return;
+      const next = resolve();
+      setThemeState(next);
+      applyTheme(next);
+    };
+    media.addEventListener("change", onSystem);
     window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
+    return () => {
+      media.removeEventListener("change", onSystem);
+      window.removeEventListener("storage", onStorage);
+    };
   }, []);
 
   const setTheme = useCallback((next: Theme) => {

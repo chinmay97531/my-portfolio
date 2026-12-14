@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId } from "react";
+import { useId, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, Github, Linkedin, FileText } from "lucide-react";
 import { SiLeetcode } from "react-icons/si";
@@ -18,22 +18,7 @@ import {
   leetcodeCardUrl,
 } from "@/lib/data";
 
-const chartImageUrls = [
-  githubCardUrl,
-  githubChartUrl,
-  leetcodeCardUrl,
-  linkedinCardUrl,
-  resumeCardUrl,
-];
-
 export default function Hero() {
-  useEffect(() => {
-    chartImageUrls.forEach((src) => {
-      const img = new window.Image();
-      img.src = src;
-    });
-  }, []);
-
   return (
     <section
       id="home"
@@ -177,9 +162,14 @@ function ChartHoverLink({
   children: React.ReactNode;
 }) {
   const tooltipId = useId();
+  const [showCards, setShowCards] = useState(false);
 
   return (
-    <div className="group/chart relative">
+    <div
+      className="group/chart relative"
+      onMouseEnter={() => setShowCards(true)}
+      onFocus={() => setShowCards(true)}
+    >
       <a
         href={href}
         target="_blank"
@@ -198,19 +188,19 @@ function ChartHoverLink({
       >
         <div className="glass overflow-hidden rounded-2xl border border-fg/10 p-2 shadow-2xl shadow-black/20 ring-1 ring-fg/5 dark:shadow-black/50">
           <div className="flex flex-col gap-2">
-            {images.map((image) => (
-              // eslint-disable-next-line @next/next/no-img-element -- external SVG/PNG card services
-              <img
-                key={image.src}
-                src={image.src}
-                alt={image.alt}
-                width={500}
-                height={200}
-                loading="eager"
-                decoding="async"
-                className="h-auto w-full rounded-xl bg-base-800"
-              />
-            ))}
+            {showCards &&
+              images.map((image) => (
+                // eslint-disable-next-line @next/next/no-img-element -- external SVG/PNG card services
+                <img
+                  key={image.src}
+                  src={image.src}
+                  alt={image.alt}
+                  width={500}
+                  height={200}
+                  decoding="async"
+                  className="h-auto w-full rounded-xl bg-base-800"
+                />
+              ))}
           </div>
         </div>
         <div className="tooltip-caret mx-auto h-2.5 w-2.5 -translate-y-1/2 rotate-45 border-b border-r border-fg/10" />

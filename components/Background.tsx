@@ -21,8 +21,21 @@ export default function Background() {
     const update = () => setReducedMotion(mq.matches);
     update();
     mq.addEventListener("change", update);
-    setReady(true);
-    return () => mq.removeEventListener("change", update);
+
+    let idleId = 0;
+    let timeoutId = 0;
+    const start = () => setReady(true);
+    if (typeof window.requestIdleCallback === "function") {
+      idleId = window.requestIdleCallback(start, { timeout: 2000 });
+    } else {
+      timeoutId = window.setTimeout(start, 1500);
+    }
+
+    return () => {
+      mq.removeEventListener("change", update);
+      if (idleId) window.cancelIdleCallback(idleId);
+      if (timeoutId) window.clearTimeout(timeoutId);
+    };
   }, []);
 
   return (

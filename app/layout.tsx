@@ -74,7 +74,7 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-const themeInitScript = `(function(){try{var dark=localStorage.getItem("theme")==="dark";var root=document.documentElement;root.classList.toggle("dark",dark);root.classList.toggle("light",!dark);root.style.colorScheme=dark?"dark":"light";}catch(e){document.documentElement.classList.add("light");}})();`;
+const themeInitScript = `(function(){try{var stored=localStorage.getItem("theme");var dark=stored==="dark"||(stored!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);var root=document.documentElement;root.classList.toggle("dark",dark);root.classList.toggle("light",!dark);root.style.colorScheme=dark?"dark":"light";}catch(e){document.documentElement.classList.add("light");}})();`;
 
 export default function RootLayout({
   children,
@@ -91,18 +91,21 @@ export default function RootLayout({
           as="image"
           href="/journey/thapar-campus.webp"
           type="image/webp"
+          fetchPriority="high"
         />
         <link
           rel="preload"
           as="image"
           href="/journey/elc-intern.webp"
           type="image/webp"
+          fetchPriority="high"
         />
         <link
           rel="preload"
           as="image"
           href="/journey/zscaler-intern.webp"
           type="image/webp"
+          fetchPriority="high"
         />
         <link rel="preload" as="image" href="/images/mine.webp" type="image/webp" />
         <script
