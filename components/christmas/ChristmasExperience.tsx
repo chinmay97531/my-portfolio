@@ -1,10 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import {
   christmasAnimationConfig,
   isChristmasExperienceActive,
-  isChristmasPreviewRequested,
 } from "@/lib/christmasAnimationConfig";
 import ChristmasGreeting from "./ChristmasGreeting";
 import GiftBox from "./GiftBox";
@@ -19,6 +25,30 @@ type Flyby = {
   showGreeting: boolean;
   dropGift: boolean;
 };
+
+type Flake = {
+  id: number;
+  left: number;
+  size: number;
+  delay: number;
+  duration: number;
+  drift: number;
+  opacity: number;
+  restTop: number;
+};
+
+function createFlakes(count: number): Flake[] {
+  return Array.from({ length: count }, (_, id) => ({
+    id,
+    left: Math.random() * 100,
+    size: 4 + Math.random() * 7,
+    delay: Math.random() * -18,
+    duration: 9 + Math.random() * 11,
+    drift: -28 + Math.random() * 56,
+    opacity: 0.38 + Math.random() * 0.5,
+    restTop: 8 + ((id * 17) % 84),
+  }));
+}
 
 function formationWidth() {
   if (window.innerWidth < 640) return 210;
@@ -77,6 +107,12 @@ export default function ChristmasExperience() {
     return base;
   }, [config.particleDensity.desktop, config.particleDensity.mobile, lowPower, mobile]);
 
+  const flakes = useMemo(() => {
+    if (!active) return [];
+    if (reducedMotion) return createFlakes(mobile ? 10 : 16);
+    return createFlakes(mobile ? 24 : 42);
+  }, [active, mobile, reducedMotion]);
+
   const clearTimer = () => {
     if (timerRef.current) {
       window.clearTimeout(timerRef.current);
@@ -110,13 +146,7 @@ export default function ChristmasExperience() {
       setReducedMotion(motionMq.matches);
       setMobile(mobileMq.matches);
       setLowPower((navigator.hardwareConcurrency || 8) <= 4);
-      setActive(
-        isChristmasExperienceActive(
-          new Date(),
-          config,
-          isChristmasPreviewRequested(),
-        ),
-      );
+      setActive(isChristmasExperienceActive(new Date(), config));
     };
     sync();
     motionMq.addEventListener("change", sync);
@@ -220,13 +250,34 @@ export default function ChristmasExperience() {
     soundOnRef.current = soundOn;
   }, [soundOn]);
 
-  if (!mounted || !active || reducedMotion) return null;
+  if (!mounted || !active) return null;
 
   return (
     <div className="xmas-overlay">
-      <MagicParticleTrail ref={trailRef} density={density} reducedMotion={reducedMotion} />
+      {flakes.map((flake) => (
+        <span
+          key={flake.id}
+          className={`xmas-flake${reducedMotion ? " xmas-flake-static" : ""}`}
+          style={
+            {
+              left: `${flake.left}%`,
+              width: flake.size,
+              height: flake.size,
+              opacity: flake.opacity,
+              animationDelay: `${flake.delay}s`,
+              animationDuration: `${flake.duration}s`,
+              top: reducedMotion ? `${flake.restTop}%` : undefined,
+              "--flake-drift": `${flake.drift}px`,
+            } as CSSProperties
+          }
+        />
+      ))}
 
-      {flyby ? (
+      {!reducedMotion ? (
+        <MagicParticleTrail ref={trailRef} density={density} reducedMotion={reducedMotion} />
+      ) : null}
+
+      {!reducedMotion && flyby ? (
         <div
           ref={formationRef}
           className={`xmas-flight${flyby.reverse ? " is-reverse" : ""}`}
@@ -256,7 +307,7 @@ export default function ChristmasExperience() {
         </div>
       ) : null}
 
-      {droppedGift ? (
+      {!reducedMotion && droppedGift ? (
         <div className="xmas-dropped-gift" style={{ left: droppedGift.x, top: droppedGift.y }}>
           <GiftBox
             interactive
@@ -269,19 +320,23 @@ export default function ChristmasExperience() {
         </div>
       ) : null}
 
-      <ChristmasGreeting
-        hoverMessage={null}
-        popupOpen={popupOpen}
-        onClosePopup={() => setPopupOpen(false)}
-      />
+      {!reducedMotion ? (
+        <ChristmasGreeting
+          hoverMessage={null}
+          popupOpen={popupOpen}
+          onClosePopup={() => setPopupOpen(false)}
+        />
+      ) : null}
 
-      <button
-        type="button"
-        className="xmas-sound-toggle"
-        onClick={() => setSoundOn((value) => !value)}
-      >
-        {soundOn ? "Sleigh bells on" : "Enable sleigh bells"}
-      </button>
+      {!reducedMotion ? (
+        <button
+          type="button"
+          className="xmas-sound-toggle"
+          onClick={() => setSoundOn((value) => !value)}
+        >
+          {soundOn ? "Sleigh bells on" : "Enable sleigh bells"}
+        </button>
+      ) : null}
     </div>
   );
 }

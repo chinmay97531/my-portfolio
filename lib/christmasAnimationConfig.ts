@@ -5,7 +5,6 @@ export type ChristmasDate = {
 
 export type ChristmasAnimationConfig = {
   enabled: boolean;
-  previewMode: boolean;
   startDate: ChristmasDate;
   endDate: ChristmasDate;
   initialDelayMs: number;
@@ -23,9 +22,8 @@ export type ChristmasAnimationConfig = {
 
 export const christmasAnimationConfig: ChristmasAnimationConfig = {
   enabled: true,
-  previewMode: false,
-  startDate: { month: 12, day: 20 },
-  endDate: { month: 1, day: 1 },
+  startDate: { month: 12, day: 24 },
+  endDate: { month: 12, day: 26 },
   initialDelayMs: 8000,
   repeatIntervalMs: 45000,
   flightDurationMs: 11000,
@@ -38,13 +36,6 @@ export const christmasAnimationConfig: ChristmasAnimationConfig = {
   greetingChance: 0.45,
   dropGiftChance: 0.4,
 };
-
-export function isChristmasPreviewRequested(
-  search = typeof window === "undefined" ? "" : window.location.search,
-) {
-  const params = new URLSearchParams(search);
-  return params.get("christmas") === "preview";
-}
 
 export function isWithinChristmasSeason(
   date: Date,
@@ -66,9 +57,7 @@ export function isWithinChristmasSeason(
 export function isChristmasExperienceActive(
   date: Date,
   config: ChristmasAnimationConfig = christmasAnimationConfig,
-  previewRequested = false,
 ) {
   if (!config.enabled) return false;
-  if (config.previewMode || previewRequested) return true;
   return isWithinChristmasSeason(date, config);
 }

@@ -306,6 +306,38 @@ html.light .btn-ink {
   height: 100%;
 }
 
+.xmas-flake {
+  position: absolute;
+  top: -16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.45);
+  animation-name: xmas-snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+  pointer-events: none;
+}
+
+html.light .xmas-flake {
+  background: rgba(71, 85, 105, 0.55);
+  box-shadow: 0 0 6px rgba(100, 116, 139, 0.28);
+}
+
+.xmas-flake-static {
+  animation: none;
+  will-change: auto;
+}
+
+@keyframes xmas-snowfall {
+  0% {
+    transform: translate3d(0, -8vh, 0);
+  }
+  100% {
+    transform: translate3d(var(--flake-drift, 16px), 112vh, 0);
+  }
+}
+
 .xmas-flight {
   position: absolute;
   left: 0;
