@@ -82,7 +82,7 @@ export default function Preloader() {
 
   useEffect(() => {
     let cancelled = false;
-    const urls = ["/images/mine.webp", ...journey.map((m) => m.img)];
+    const urls = ["/images/chinmay-portrait.jpg", ...journey.map((m) => m.img)];
 
     Promise.all(urls.map(preloadImage)).then(() => {
       if (!cancelled) setReady(true);
@@ -158,11 +158,11 @@ export default function Preloader() {
               <span className="inline-flex items-center gap-3 rounded-full border border-line bg-surface px-4 py-2">
                 <span className="relative h-7 w-7 overflow-hidden rounded-full ring-1 ring-line">
                   <Image
-                    src="/images/mine.webp"
+                    src="/images/chinmay-portrait.jpg"
                     alt="Chinmay Mittal"
                     fill
                     sizes="28px"
-                    className="scale-110 object-cover object-top"
+                    className="object-cover object-center"
                     priority
                   />
                 </span>

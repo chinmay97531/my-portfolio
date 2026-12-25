@@ -33,6 +33,7 @@ export type Experience = {
 };
 
 export const role = "Software Engineer";
+export const profileImage = "/images/chinmay-portrait.jpg";
 
 export const experiences: Experience[] = [
   {

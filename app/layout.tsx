@@ -96,8 +96,8 @@ export default function RootLayout({
         <link
           rel="preload"
           as="image"
-          href="/images/mine.webp"
-          type="image/webp"
+          href="/images/chinmay-portrait.jpg"
+          type="image/jpeg"
         />
       </head>
       <body className="bg-ground font-sans text-ink antialiased">

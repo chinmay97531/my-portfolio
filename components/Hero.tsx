@@ -20,6 +20,7 @@ import {
   resumeUrl,
   leetcodeUrl,
   leetcodeCardUrl,
+  profileImage,
 } from "@/lib/data";
 
 const chartImageUrls = [
@@ -61,31 +62,55 @@ export default function Hero() {
       className={`relative ${reduced ? "min-h-[100svh]" : "h-[160vh]"}`}
     >
       <div className="sticky top-0 h-[100svh] overflow-hidden">
+        <div className="absolute inset-0 bg-ground">
+          <div className="bg-wash absolute inset-0" />
+        </div>
+
         <motion.div
-          className="absolute inset-0"
+          className="absolute inset-0 z-[12] flex items-start justify-center pt-[11vh] sm:items-center sm:justify-end sm:pr-[8vw] sm:pt-0"
           style={reduced ? { scale: 1 } : { scale: imageScale }}
         >
-          <Image
-            src="/images/mine.webp"
-            alt="Chinmay Mittal"
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-[center_18%]"
-          />
-          <div className="absolute inset-0 bg-ground/35" />
+          <div
+            className={`relative h-[min(52vw,240px)] w-[min(52vw,240px)] sm:h-[min(38vw,380px)] sm:w-[min(38vw,380px)] ${
+              reduced ? "" : "animate-profile-float"
+            }`}
+          >
+            <div
+              aria-hidden
+              className={`absolute -inset-3 rounded-full border border-amber/40 ${
+                reduced ? "" : "animate-profile-ring"
+              }`}
+            />
+            <div
+              aria-hidden
+              className={`absolute -inset-6 rounded-full border border-teal/35 ${
+                reduced ? "" : "animate-profile-ring"
+              }`}
+              style={reduced ? undefined : { animationDirection: "reverse" }}
+            />
+            <div className="profile-glow relative h-full w-full overflow-hidden rounded-full">
+              <Image
+                src={profileImage}
+                alt="Chinmay Mittal"
+                fill
+                priority
+                sizes="(max-width: 640px) 280px, 420px"
+                className="object-cover object-center"
+              />
+            </div>
+          </div>
         </motion.div>
 
-        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
+        <div className="pointer-events-none absolute inset-0 z-10 flex items-end justify-center pb-[42vh] sm:items-center sm:pb-0">
           <div className="flex w-full max-w-6xl items-center justify-between px-6 sm:px-10">
             <motion.span
-              className="font-display text-[clamp(2.4rem,9vw,8rem)] font-extrabold leading-none tracking-[-0.04em] text-ink"
+              className="font-display text-[clamp(2.2rem,8vw,7rem)] font-extrabold leading-none tracking-[-0.04em] text-ink/80"
               style={reduced ? undefined : { x: wordLeft }}
             >
               CHINMAY
             </motion.span>
             <motion.span
-              className="font-display text-[clamp(2.4rem,9vw,8rem)] font-extrabold leading-none tracking-[-0.04em] text-ink"
+              className="font-display text-[clamp(2.2rem,8vw,7rem)] font-extrabold leading-none tracking-[-0.04em] text-ink/80"
               style={reduced ? undefined : { x: wordRight }}
             >
               MITTAL

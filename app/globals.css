@@ -117,6 +117,48 @@ body {
   border-color: var(--line);
 }
 
+.profile-glow {
+  box-shadow:
+    0 0 0 1px rgba(237, 231, 220, 0.13),
+    0 0 48px rgba(232, 145, 60, 0.18),
+    0 0 90px rgba(46, 107, 114, 0.16);
+}
+
+@keyframes profile-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes profile-ring {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-profile-float {
+  animation: profile-float 5.5s ease-in-out infinite;
+}
+
+.animate-profile-ring {
+  animation: profile-ring 18s linear infinite;
+}
+
+.animate-orbit {
+  animation: profile-ring 28s linear infinite;
+}
+
+.animate-orbit-reverse {
+  animation: profile-ring 28s linear infinite reverse;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation-duration: 0.001ms !important;

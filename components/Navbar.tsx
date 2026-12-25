@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
+import { profileImage } from "@/lib/data";
 
 const links = [
   { label: "Home", href: "#home" },
@@ -50,11 +51,11 @@ export default function Navbar() {
                 className="relative h-7 shrink-0 overflow-hidden rounded-full ring-1 ring-line"
               >
                 <Image
-                  src="/images/mine.webp"
+                  src={profileImage}
                   alt="Chinmay Mittal"
                   fill
                   sizes="28px"
-                  className="scale-110 object-cover object-top"
+                  className="object-cover object-center"
                 />
               </motion.span>
             )}
