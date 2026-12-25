@@ -290,6 +290,123 @@ html.light .btn-ink {
   color: #05070a;
 }
 
+/* --- Christmas overlay: snow + Santa (Dec 24–26) --- */
+.holiday-flake {
+  position: absolute;
+  top: -16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.45);
+  animation-name: holiday-snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+html.light .holiday-flake {
+  background: rgba(71, 85, 105, 0.55);
+  box-shadow: 0 0 6px rgba(100, 116, 139, 0.28);
+}
+
+.holiday-flake-static {
+  animation: none;
+  will-change: auto;
+}
+
+.holiday-santa {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 168px;
+  height: 84px;
+  animation: holiday-santa-fly 28s linear infinite;
+  will-change: transform;
+}
+
+.holiday-santa-bob {
+  animation: holiday-santa-bob 2.4s ease-in-out infinite;
+}
+
+.holiday-santa-art {
+  display: block;
+  filter: drop-shadow(0 8px 12px rgba(15, 23, 42, 0.22));
+}
+
+html.light .holiday-santa-art {
+  filter: drop-shadow(0 8px 14px rgba(15, 23, 42, 0.16));
+}
+
+.holiday-santa-static {
+  top: auto;
+  bottom: 1.5rem;
+  left: auto;
+  right: 1.25rem;
+  animation: none;
+  will-change: auto;
+}
+
+.holiday-santa-static .holiday-santa-bob {
+  animation: none;
+}
+
+@keyframes holiday-snowfall {
+  0% {
+    transform: translate3d(0, -8vh, 0);
+  }
+  100% {
+    transform: translate3d(var(--flake-drift, 16px), 112vh, 0);
+  }
+}
+
+@keyframes holiday-santa-fly {
+  0% {
+    transform: translate3d(-22vw, 14vh, 0) scaleX(1);
+  }
+  22% {
+    transform: translate3d(28vw, 9vh, 0) scaleX(1);
+  }
+  46% {
+    transform: translate3d(78vw, 18vh, 0) scaleX(1);
+  }
+  50% {
+    transform: translate3d(112vw, 22vh, 0) scaleX(1);
+  }
+  51% {
+    transform: translate3d(112vw, 26vh, 0) scaleX(-1);
+  }
+  72% {
+    transform: translate3d(52vw, 12vh, 0) scaleX(-1);
+  }
+  96% {
+    transform: translate3d(-22vw, 16vh, 0) scaleX(-1);
+  }
+  100% {
+    transform: translate3d(-22vw, 14vh, 0) scaleX(1);
+  }
+}
+
+@keyframes holiday-santa-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@media (max-width: 768px) {
+  .holiday-santa {
+    width: 128px;
+    height: 64px;
+  }
+
+  .holiday-santa-art {
+    width: 128px;
+    height: 64px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation-duration: 0.001ms !important;

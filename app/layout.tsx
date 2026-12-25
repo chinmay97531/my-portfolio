@@ -3,6 +3,7 @@ import { Inter, Sora } from "next/font/google";
 import "./globals.css";
 import Preloader from "@/components/Preloader";
 import Background from "@/components/Background";
+import HolidayOverlay from "@/components/HolidayOverlay";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -119,6 +120,7 @@ export default function RootLayout({
         <ThemeProvider>
           <Preloader />
           <Background />
+          <HolidayOverlay />
           <Navbar />
           <main className="relative min-h-screen">{children}</main>
           <Footer />
