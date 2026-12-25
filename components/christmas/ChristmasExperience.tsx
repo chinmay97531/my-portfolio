@@ -56,30 +56,6 @@ function formationWidth() {
   return 460;
 }
 
-function playBell() {
-  const AudioContextCtor =
-    window.AudioContext ||
-    (window as typeof window & { webkitAudioContext?: typeof AudioContext })
-      .webkitAudioContext;
-  if (!AudioContextCtor) return;
-  const ctx = new AudioContextCtor();
-  const now = ctx.currentTime;
-  [880, 1174, 988].forEach((freq, index) => {
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "triangle";
-    osc.frequency.value = freq;
-    gain.gain.setValueAtTime(0.0001, now + index * 0.12);
-    gain.gain.exponentialRampToValueAtTime(0.05, now + index * 0.12 + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + index * 0.12 + 0.28);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now + index * 0.12);
-    osc.stop(now + index * 0.12 + 0.3);
-  });
-  window.setTimeout(() => void ctx.close(), 900);
-}
-
 export default function ChristmasExperience() {
   const config = christmasAnimationConfig;
   const trailRef = useRef<MagicParticleTrailHandle>(null);
@@ -88,7 +64,6 @@ export default function ChristmasExperience() {
   const timerRef = useRef<number>(0);
   const flyingRef = useRef(false);
   const hiddenRef = useRef(false);
-  const soundOnRef = useRef(false);
 
   const [mounted, setMounted] = useState(false);
   const [active, setActive] = useState(false);
@@ -100,7 +75,6 @@ export default function ChristmasExperience() {
   const [hoverMessage, setHoverMessage] = useState<string | null>(null);
   const [popupOpen, setPopupOpen] = useState(false);
   const [droppedGift, setDroppedGift] = useState<{ x: number; y: number } | null>(null);
-  const [soundOn, setSoundOn] = useState(config.soundEnabled);
 
   const density = useMemo(() => {
     const base = mobile || lowPower ? config.particleDensity.mobile : config.particleDensity.desktop;
@@ -191,8 +165,6 @@ export default function ChristmasExperience() {
     let pausedFor = 0;
     let dropSpawned = false;
 
-    if (soundOnRef.current) playBell();
-
     const tick = (now: number) => {
       if (document.hidden) {
         if (!pausedAt) pausedAt = now;
@@ -246,10 +218,6 @@ export default function ChristmasExperience() {
     };
   }, [config.flightDurationMs, config.repeatIntervalMs, flyby, reducedMotion, schedule]);
 
-  useEffect(() => {
-    soundOnRef.current = soundOn;
-  }, [soundOn]);
-
   if (!mounted || !active) return null;
 
   return (
@@ -296,7 +264,6 @@ export default function ChristmasExperience() {
                 trailRef.current?.burst(rect.left + rect.width * 0.72, rect.top + rect.height * 0.4);
               }
               setWaving(true);
-              if (soundOnRef.current) playBell();
             }}
           />
           <ChristmasGreeting
@@ -326,16 +293,6 @@ export default function ChristmasExperience() {
           popupOpen={popupOpen}
           onClosePopup={() => setPopupOpen(false)}
         />
-      ) : null}
-
-      {!reducedMotion ? (
-        <button
-          type="button"
-          className="xmas-sound-toggle"
-          onClick={() => setSoundOn((value) => !value)}
-        >
-          {soundOn ? "Sleigh bells on" : "Enable sleigh bells"}
-        </button>
       ) : null}
     </div>
   );

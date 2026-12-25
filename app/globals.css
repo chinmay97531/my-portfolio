@@ -555,7 +555,6 @@ html.light .xmas-flake {
 }
 
 .xmas-gift-interactive,
-.xmas-sound-toggle,
 .xmas-popup,
 .xmas-popup button {
   pointer-events: auto;
@@ -597,20 +596,13 @@ html.light .xmas-flake {
   font-size: 0.88rem;
 }
 
-.xmas-popup button,
-.xmas-sound-toggle {
+.xmas-popup button {
   border: 1px solid rgba(232, 196, 122, 0.4);
   border-radius: 999px;
   background: rgba(232, 196, 122, 0.12);
   color: #f6e7c1;
   padding: 0.35rem 0.8rem;
   font-size: 0.75rem;
-}
-
-.xmas-sound-toggle {
-  position: absolute;
-  left: 1rem;
-  bottom: 1rem;
 }
 
 @keyframes xmas-gallop {
@@ -674,7 +666,6 @@ html.light .xmas-flake {
 
 @media (max-width: 639px) {
   .xmas-hover-note { font-size: 0.64rem; }
-  .xmas-sound-toggle { font-size: 0.68rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -15,7 +15,6 @@ export type ChristmasAnimationConfig = {
     desktop: number;
     mobile: number;
   };
-  soundEnabled: boolean;
   greetingChance: number;
   dropGiftChance: number;
 };
@@ -32,7 +31,6 @@ export const christmasAnimationConfig: ChristmasAnimationConfig = {
     desktop: 1,
     mobile: 0.45,
   },
-  soundEnabled: false,
   greetingChance: 0.45,
   dropGiftChance: 0.4,
 };
