@@ -1,69 +1,91 @@
 "use client";
 
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { marqueeSkills, type Skill } from "@/lib/skills";
+import { skillCategories, type Skill } from "@/lib/skills";
+import Projects from "./Projects";
 
 export default function Skills() {
-  const third = Math.ceil(marqueeSkills.length / 3);
-  const rowA = marqueeSkills.slice(0, third);
-  const rowB = marqueeSkills.slice(third, third * 2);
-  const rowC = marqueeSkills.slice(third * 2);
+  const [active, setActive] = useState(skillCategories[0]?.label ?? "Languages");
+  const current =
+    skillCategories.find((category) => category.label === active) ??
+    skillCategories[0];
 
   return (
-    <section id="skills" className="scroll-mt-24 bg-white py-20 sm:py-24">
-      <div className="section-shell">
-        <SectionHeading
-          eyebrow="Skills"
-          title="Tools I work with"
-          subtitle="Languages, frameworks, and platforms I use to ship reliable software."
-        />
-      </div>
+    <section id="skills" className="scroll-mt-24 py-20 sm:py-24">
+      <div className="section-shell grid items-start gap-12 lg:grid-cols-2 lg:gap-16">
+        <div>
+          <p className="label text-teal">Skills</p>
+          <h2 className="mt-4 font-display text-[clamp(28px,4vw,52px)] font-extrabold leading-[1.08] tracking-[-0.03em] text-ink">
+            Tools I work with
+          </h2>
+          <p className="mt-4 max-w-md text-base leading-relaxed text-muted">
+            Languages, frameworks, and platforms I use to ship reliable
+            software.
+          </p>
 
-      <div className="relative mt-12 flex flex-col gap-4 overflow-hidden py-1">
-        <MarqueeRow items={rowA} duration="48s" />
-        <MarqueeRow items={rowB} reverse duration="58s" />
-        <MarqueeRow items={rowC} duration="52s" />
+          <div className="mt-8 flex flex-wrap gap-2">
+            {skillCategories.map((category) => (
+              <button
+                key={category.label}
+                type="button"
+                onClick={() => setActive(category.label)}
+                className={`btn-pill ${
+                  active === category.label ? "btn-pill-active" : ""
+                }`}
+              >
+                {category.label}
+              </button>
+            ))}
+          </div>
 
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-20 bg-gradient-to-r from-white to-transparent sm:w-28" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-20 bg-gradient-to-l from-white to-transparent sm:w-28" />
+          <motion.div
+            key={current.label}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
+            className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3"
+          >
+            {current.skills.map((skill) => (
+              <SkillChip key={skill.name} skill={skill} />
+            ))}
+          </motion.div>
+
+          <div className="mt-10">
+            <p className="label text-amber">Full toolkit</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {skillCategories.flatMap((category) =>
+                category.skills.map((skill) => (
+                  <span
+                    key={`${category.label}-${skill.name}`}
+                    className="rounded-full border border-line px-3 py-1.5 text-xs text-muted"
+                  >
+                    {skill.name}
+                  </span>
+                )),
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <p className="label mb-4 text-amber lg:text-right">Selected work</p>
+          <p className="mb-6 text-sm text-muted lg:text-right">
+            Browse the selected projects below. On larger screens, drag a card
+            left or right to throw it and reveal the next one.
+          </p>
+          <Projects />
+        </div>
       </div>
     </section>
   );
 }
 
-function MarqueeRow({
-  items,
-  reverse = false,
-  duration,
-}: {
-  items: Skill[];
-  reverse?: boolean;
-  duration: string;
-}) {
-  const doubled = [...items, ...items];
-  return (
-    <div className="group flex overflow-hidden">
-      <div
-        className={`flex w-max ${
-          reverse ? "animate-marquee-reverse" : "animate-marquee"
-        } group-hover:[animation-play-state:paused]`}
-        style={{ ["--marquee-duration" as string]: duration }}
-      >
-        {doubled.map((skill, i) => (
-          <SkillChip key={`${skill.name}-${i}`} skill={skill} />
-        ))}
-      </div>
-    </div>
-  );
-}
-
 function SkillChip({ skill }: { skill: Skill }) {
   return (
-    <div className="mr-3 flex shrink-0 items-center gap-3 rounded-xl border border-base-200 bg-base-50/80 px-5 py-3.5 transition-all duration-300 hover:border-accent/30 hover:bg-white hover:shadow-soft">
+    <div className="flex items-center gap-3 rounded-xl border border-line bg-surface px-3 py-3">
       <SkillIcon skill={skill} />
-      <span className="whitespace-nowrap text-base font-semibold text-base-900">
-        {skill.name}
-      </span>
+      <span className="text-sm font-semibold text-ink">{skill.name}</span>
     </div>
   );
 }
@@ -75,9 +97,9 @@ function SkillIcon({ skill }: { skill: Skill }) {
       <img
         src={skill.icon}
         alt=""
-        width={36}
-        height={36}
-        className="h-9 w-9 object-contain"
+        width={28}
+        height={28}
+        className="h-7 w-7 object-contain"
         loading="lazy"
         decoding="async"
         aria-hidden
@@ -86,7 +108,11 @@ function SkillIcon({ skill }: { skill: Skill }) {
   }
 
   const Icon = skill.icon;
-  return <Icon className="h-7 w-7" style={{ color: skill.color }} aria-hidden />;
+  const color =
+    skill.color && !["#14161C", "#333333"].includes(skill.color)
+      ? skill.color
+      : "#EDE7DC";
+  return <Icon className="h-6 w-6" style={{ color }} aria-hidden />;
 }
 
 export function SectionHeading({
@@ -99,24 +125,16 @@ export function SectionHeading({
   subtitle?: string;
 }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.45 }}
-      className="mx-auto max-w-2xl text-center"
-    >
-      <span className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">
-        {eyebrow}
-      </span>
-      <h2 className="mt-2.5 font-display text-3xl font-bold tracking-tight text-base-900 sm:text-4xl">
+    <div>
+      <span className="label text-amber">{eyebrow}</span>
+      <h2 className="mt-3 font-display text-3xl font-extrabold tracking-[-0.03em] text-ink sm:text-4xl">
         {title}
       </h2>
       {subtitle && (
-        <p className="mx-auto mt-3 max-w-xl text-base leading-relaxed text-base-500">
+        <p className="mt-3 max-w-xl text-base leading-relaxed text-muted">
           {subtitle}
         </p>
       )}
-    </motion.div>
+    </div>
   );
 }

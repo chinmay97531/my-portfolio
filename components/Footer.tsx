@@ -22,48 +22,45 @@ const contactLinks = [
 
 export default function Footer() {
   return (
-    <footer id="contact" className="relative scroll-mt-24 py-20 sm:py-24">
+    <footer id="contact" className="relative scroll-mt-24 overflow-hidden pt-20 sm:pt-24">
       <div className="section-shell">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.45 }}
-          className="rounded-2xl border border-base-800 bg-base-900 px-8 py-14 text-center text-white sm:px-12"
+          transition={{ duration: 0.45, ease: [0.23, 1, 0.32, 1] }}
         >
-          <span className="text-xs font-semibold uppercase tracking-[0.18em] text-accent-soft">
-            Contact
-          </span>
-          <h2 className="mx-auto mt-3 max-w-2xl font-display text-3xl font-bold tracking-tight sm:text-4xl">
+          <p className="label text-amber">Contact</p>
+          <h2 className="mt-4 max-w-3xl font-display text-[clamp(36px,7vw,84px)] font-extrabold leading-[0.95] tracking-[-0.04em] text-ink">
             Let&apos;s work together
           </h2>
-          <p className="mx-auto mt-4 max-w-lg text-base leading-relaxed text-white/60">
+          <p className="mt-5 max-w-lg text-base leading-relaxed text-muted">
             Have a role, project, or idea in mind? I&apos;d love to hear from
             you — I usually reply within a day.
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-8 flex flex-wrap items-center gap-3">
             <a
               href={emailUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-soft"
+              className="btn-pill"
             >
-              <Mail size={16} />
+              <Mail size={14} />
               {emailAddress}
             </a>
             <a
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:border-accent-soft/50 hover:bg-white/10"
+              className="btn-pill"
             >
-              <Phone size={16} />
+              <Phone size={14} />
               {phoneDisplay}
             </a>
           </div>
 
-          <div className="mt-9 flex items-center justify-center gap-2.5">
+          <div className="mt-8 flex items-center gap-2.5">
             {contactLinks.map(({ label, href, icon: Icon }) => (
               <a
                 key={label}
@@ -71,23 +68,33 @@ export default function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={label}
-                className="grid h-10 w-10 place-items-center rounded-lg border border-white/10 bg-white/5 text-white/70 transition-all hover:border-accent-soft/50 hover:text-white"
+                className="grid h-10 w-10 place-items-center rounded-full border border-line text-ink/70 transition-colors duration-300 hover:border-ink hover:bg-ink hover:text-ground"
               >
-                <Icon size={18} />
+                <Icon size={16} />
               </a>
             ))}
           </div>
         </motion.div>
 
-        <div className="mt-10 flex flex-col items-center justify-end gap-3 border-t border-base-200 pt-8 text-sm text-base-500 sm:flex-row">
+        <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-line pt-8 text-sm text-muted sm:flex-row sm:items-center">
+          <p>© {new Date().getFullYear()} Chinmay Mittal</p>
           <a
             href="#home"
-            className="inline-flex items-center gap-1.5 transition-colors hover:text-accent"
+            className="inline-flex items-center gap-1.5 transition-colors hover:text-amber"
           >
             Back to top
             <ArrowUp size={14} />
           </a>
         </div>
+      </div>
+
+      <div
+        aria-hidden
+        className="pointer-events-none relative mt-6 h-[12vw] overflow-hidden"
+      >
+        <p className="absolute inset-x-0 bottom-[-0.28em] text-center font-display text-[22vw] font-extrabold leading-none tracking-[-0.06em] text-ink opacity-[0.03]">
+          CHINMAY
+        </p>
       </div>
     </footer>
   );

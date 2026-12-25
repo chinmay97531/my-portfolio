@@ -1,8 +1,13 @@
 "use client";
 
-import { useEffect, useId } from "react";
+import { useEffect, useId, useRef } from "react";
 import Image from "next/image";
-import { motion } from "framer-motion";
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "framer-motion";
 import { ArrowRight, Github, Linkedin, FileUser, GraduationCap } from "lucide-react";
 import { SiLeetcode } from "react-icons/si";
 import {
@@ -17,18 +22,6 @@ import {
   leetcodeCardUrl,
 } from "@/lib/data";
 
-const container = {
-  hidden: {},
-  show: {
-    transition: { staggerChildren: 0.08, delayChildren: 0.05 },
-  },
-};
-
-const item = {
-  hidden: { opacity: 0, y: 18 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: "easeOut" } },
-};
-
 const chartImageUrls = [
   githubCardUrl,
   githubChartUrl,
@@ -37,6 +30,23 @@ const chartImageUrls = [
 ];
 
 export default function Hero() {
+  const reduced = useReducedMotion() ?? false;
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end end"],
+  });
+
+  const panelShift = useTransform(scrollYProgress, [0, 0.62], ["0%", "108%"]);
+  const panelShiftNeg = useTransform(scrollYProgress, [0, 0.62], ["0%", "-108%"]);
+  const imageScale = useTransform(scrollYProgress, [0, 0.62], [1.15, 1]);
+  const wordLeft = useTransform(scrollYProgress, [0, 0.62], ["0%", "-8%"]);
+  const wordRight = useTransform(scrollYProgress, [0, 0.62], ["0%", "8%"]);
+  const identityOpacity = useTransform(scrollYProgress, [0.22, 0.55], [0, 1]);
+  const identityY = useTransform(scrollYProgress, [0.22, 0.55], [28, 0]);
+  const tealDot = useTransform(scrollYProgress, [0, 0.7], [0, -42]);
+  const amberDot = useTransform(scrollYProgress, [0, 0.7], [0, 42]);
+
   useEffect(() => {
     chartImageUrls.forEach((src) => {
       const img = new window.Image();
@@ -47,149 +57,168 @@ export default function Hero() {
   return (
     <section
       id="home"
-      className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden pt-28 pb-24 sm:pb-28"
+      ref={sectionRef}
+      className={`relative ${reduced ? "min-h-[100svh]" : "h-[160vh]"}`}
     >
-      <div className="section-shell">
-        <div className="grid w-full items-center gap-14 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
-          <motion.div
-            variants={container}
-            initial="hidden"
-            animate="show"
-            className="order-2 lg:order-1"
-          >
+      <div className="sticky top-0 h-[100svh] overflow-hidden">
+        <motion.div
+          className="absolute inset-0"
+          style={reduced ? { scale: 1 } : { scale: imageScale }}
+        >
+          <Image
+            src="/images/mine.webp"
+            alt="Chinmay Mittal"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-[center_18%]"
+          />
+          <div className="absolute inset-0 bg-ground/35" />
+        </motion.div>
+
+        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
+          <div className="flex w-full max-w-6xl items-center justify-between px-6 sm:px-10">
+            <motion.span
+              className="font-display text-[clamp(2.4rem,9vw,8rem)] font-extrabold leading-none tracking-[-0.04em] text-ink"
+              style={reduced ? undefined : { x: wordLeft }}
+            >
+              CHINMAY
+            </motion.span>
+            <motion.span
+              className="font-display text-[clamp(2.4rem,9vw,8rem)] font-extrabold leading-none tracking-[-0.04em] text-ink"
+              style={reduced ? undefined : { x: wordRight }}
+            >
+              MITTAL
+            </motion.span>
+          </div>
+        </div>
+
+        <motion.span
+          aria-hidden
+          className="absolute left-[18%] top-[22%] z-10 h-2.5 w-2.5 rounded-full bg-teal"
+          style={reduced ? undefined : { y: tealDot, x: tealDot }}
+        />
+        <motion.span
+          aria-hidden
+          className="absolute right-[16%] top-[28%] z-10 h-2 w-2 rounded-full bg-amber"
+          style={reduced ? undefined : { y: amberDot, x: amberDot }}
+        />
+        <motion.span
+          aria-hidden
+          className="absolute bottom-[24%] left-[22%] z-10 h-1.5 w-1.5 rounded-full bg-amber"
+          style={reduced ? undefined : { y: amberDot }}
+        />
+        <motion.span
+          aria-hidden
+          className="absolute bottom-[20%] right-[20%] z-10 h-2 w-2 rounded-full bg-teal"
+          style={reduced ? undefined : { y: tealDot }}
+        />
+
+        {!reduced && (
+          <>
             <motion.div
-              variants={item}
-              className="inline-flex items-center gap-2 rounded-full border border-base-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-base-700 shadow-sm"
+              className="absolute inset-y-0 left-0 z-20 flex w-1/2 items-end justify-center bg-ground pb-16"
+              style={{ x: panelShiftNeg }}
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              Open to opportunities
+              <p className="label text-muted">Scroll to open</p>
             </motion.div>
-
-            <motion.h1
-              variants={item}
-              className="mt-6 font-display text-4xl font-bold leading-[1.08] tracking-tight text-base-900 sm:text-5xl lg:text-[3.5rem]"
-            >
-              Chinmay Mittal
-            </motion.h1>
-
-            <motion.p
-              variants={item}
-              className="mt-3 font-display text-xl font-medium text-accent sm:text-2xl"
-            >
-              {role}
-            </motion.p>
-
-            <motion.p
-              variants={item}
-              className="mt-2 inline-flex items-center gap-2 text-sm font-medium text-base-500 sm:text-base"
-            >
-              <GraduationCap size={16} className="text-accent" aria-hidden />
-              B.E. Computer Engineering · Thapar Institute
-            </motion.p>
-
-            <motion.p
-              variants={item}
-              className="mt-5 max-w-xl text-base leading-relaxed text-base-500 sm:text-lg"
-            >
-              I build scalable digital products that turn complex problems into simple, elegant, and impactful user experiences.
-            </motion.p>
-
             <motion.div
-              variants={item}
-              className="mt-8 flex flex-wrap items-center gap-3"
-            >
-              <a href="#projects" className="btn-primary group">
-                View my work
-                <ArrowRight
-                  size={16}
-                  className="transition-transform group-hover:translate-x-0.5"
-                />
-              </a>
-              <a href="#contact" className="btn-secondary">
-                Contact me
-              </a>
-            </motion.div>
+              className="absolute inset-y-0 right-0 z-20 w-1/2 bg-ground"
+              style={{ x: panelShift }}
+            />
+          </>
+        )}
 
-            <motion.div
-              variants={item}
-              className="mt-8 flex items-center gap-2"
-            >
-              <ChartHoverLink
-                href={githubUrl}
-                label="GitHub"
-                images={[
-                  {
-                    src: githubCardUrl,
-                    alt: "GitHub streak stats for chinmay97531",
-                  },
-                  {
-                    src: githubChartUrl,
-                    alt: "GitHub contribution chart for chinmay97531",
-                  },
-                ]}
-              >
-                <Github size={18} />
-              </ChartHoverLink>
-              <ChartHoverLink
-                href={linkedinUrl}
-                label="LinkedIn"
-                images={[
-                  {
-                    src: linkedinCardUrl,
-                    alt: "LinkedIn profile preview for Chinmay Mittal",
-                  },
-                ]}
-              >
-                <Linkedin size={18} />
-              </ChartHoverLink>
-              <ChartHoverLink
-                href={leetcodeUrl}
-                label="LeetCode"
-                images={[
-                  {
-                    src: leetcodeCardUrl,
-                    alt: "LeetCode stats and heatmap for Chinmay9753",
-                  },
-                ]}
-              >
-                <SiLeetcode size={17} />
-              </ChartHoverLink>
-              <a
-                href={resumeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-10 items-center gap-2 rounded-lg border border-base-200 bg-white px-3.5 text-sm font-semibold text-base-800 transition-all hover:border-accent/40 hover:text-accent focus-visible:border-accent focus-visible:text-accent focus-visible:outline-none"
-              >
-                <FileUser size={16} strokeWidth={2} aria-hidden />
-                Resume
-              </a>
-            </motion.div>
-          </motion.div>
+        <motion.div
+          className="absolute inset-x-0 bottom-0 z-[15] px-6 pb-10 pt-24 sm:px-10"
+          style={
+            reduced
+              ? { opacity: 1, y: 0 }
+              : { opacity: identityOpacity, y: identityY }
+          }
+        >
+          <div className="section-shell !px-0">
+            <div className="max-w-2xl rounded-2xl border border-line bg-ground/85 p-5 backdrop-blur-md sm:p-6">
+              <p className="label text-amber">Open to opportunities</p>
+              <h1 className="mt-3 font-display text-3xl font-extrabold tracking-[-0.03em] text-ink sm:text-4xl">
+                Chinmay Mittal
+              </h1>
+              <p className="mt-2 font-display text-xl font-bold text-amber">
+                {role}
+              </p>
+              <p className="mt-2 inline-flex items-center gap-2 text-sm text-muted">
+                <GraduationCap size={16} className="text-teal" aria-hidden />
+                B.E. Computer Engineering · Thapar Institute
+              </p>
+              <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted sm:text-base">
+                I build scalable digital products that turn complex problems into
+                simple, elegant, and impactful user experiences.
+              </p>
 
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: "easeOut", delay: 0.15 }}
-            className="order-1 flex justify-center lg:order-2 lg:justify-end"
-          >
-            <div className="relative w-full max-w-[340px] sm:max-w-[380px]">
-              <div
-                aria-hidden
-                className="absolute -inset-3 rounded-[1.75rem] bg-gradient-to-br from-accent/15 via-transparent to-base-900/5"
-              />
-              <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-base-200 bg-base-100 shadow-lift">
-                <Image
-                  src="/images/mine.webp"
-                  alt="Chinmay Mittal"
-                  fill
-                  sizes="(max-width: 640px) 340px, 380px"
-                  priority
-                  className="object-cover object-top"
-                />
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <a href="#projects" className="btn-pill">
+                  View my work
+                  <ArrowRight size={14} />
+                </a>
+                <a href="#contact" className="btn-pill">
+                  Contact me
+                </a>
+              </div>
+
+              <div className="mt-5 flex flex-wrap items-center gap-2">
+                <ChartHoverLink
+                  href={githubUrl}
+                  label="GitHub"
+                  images={[
+                    {
+                      src: githubCardUrl,
+                      alt: "GitHub streak stats for chinmay97531",
+                    },
+                    {
+                      src: githubChartUrl,
+                      alt: "GitHub contribution chart for chinmay97531",
+                    },
+                  ]}
+                >
+                  <Github size={16} />
+                </ChartHoverLink>
+                <ChartHoverLink
+                  href={linkedinUrl}
+                  label="LinkedIn"
+                  images={[
+                    {
+                      src: linkedinCardUrl,
+                      alt: "LinkedIn profile preview for Chinmay Mittal",
+                    },
+                  ]}
+                >
+                  <Linkedin size={16} />
+                </ChartHoverLink>
+                <ChartHoverLink
+                  href={leetcodeUrl}
+                  label="LeetCode"
+                  images={[
+                    {
+                      src: leetcodeCardUrl,
+                      alt: "LeetCode stats and heatmap for Chinmay9753",
+                    },
+                  ]}
+                >
+                  <SiLeetcode size={15} />
+                </ChartHoverLink>
+                <a
+                  href={resumeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-pill !px-4"
+                >
+                  <FileUser size={14} strokeWidth={2} aria-hidden />
+                  Resume
+                </a>
               </div>
             </div>
-          </motion.div>
-        </div>
+          </div>
+        </motion.div>
       </div>
     </section>
   );
@@ -216,7 +245,7 @@ function ChartHoverLink({
         rel="noopener noreferrer"
         aria-label={label}
         aria-describedby={tooltipId}
-        className="grid h-10 w-10 place-items-center rounded-lg border border-base-200 bg-white text-base-700 transition-all hover:border-accent/40 hover:text-accent focus-visible:border-accent focus-visible:text-accent focus-visible:outline-none"
+        className="grid h-10 w-10 place-items-center rounded-full border border-line text-ink/80 transition-colors duration-300 hover:border-ink hover:bg-ink hover:text-ground focus-visible:border-ink focus-visible:outline-none"
       >
         {children}
       </a>
@@ -224,9 +253,9 @@ function ChartHoverLink({
       <div
         id={tooltipId}
         role="tooltip"
-        className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-3 w-[min(92vw,340px)] -translate-x-1/2 opacity-0 transition-all duration-200 ease-out group-hover/chart:pointer-events-auto group-hover/chart:opacity-100 group-focus-within/chart:pointer-events-auto group-focus-within/chart:opacity-100"
+        className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-3 w-[min(92vw,340px)] -translate-x-1/2 opacity-0 transition-all duration-200 ease-editorial group-hover/chart:pointer-events-auto group-hover/chart:opacity-100 group-focus-within/chart:pointer-events-auto group-focus-within/chart:opacity-100"
       >
-        <div className="overflow-hidden rounded-xl border border-base-200 bg-white p-1.5 shadow-lift">
+        <div className="overflow-hidden rounded-xl border border-line bg-surface p-1.5 shadow-lift">
           <div className="flex flex-col gap-2">
             {images.map((image) => (
               // eslint-disable-next-line @next/next/no-img-element -- preview assets / external cards
@@ -238,12 +267,12 @@ function ChartHoverLink({
                 height={200}
                 loading="eager"
                 decoding="async"
-                className="h-auto w-full rounded-lg bg-base-50"
+                className="h-auto w-full rounded-lg bg-ground"
               />
             ))}
           </div>
         </div>
-        <div className="mx-auto h-2.5 w-2.5 -translate-y-1/2 rotate-45 border-b border-r border-base-200 bg-white" />
+        <div className="mx-auto h-2.5 w-2.5 -translate-y-1/2 rotate-45 border-b border-r border-line bg-surface" />
       </div>
     </div>
   );

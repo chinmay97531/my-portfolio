@@ -3,87 +3,160 @@
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { experiences } from "@/lib/data";
-import { SectionHeading } from "./Skills";
+
+type RosterItem = {
+  phase: string;
+  accent: "amber" | "teal";
+  title: string;
+  meta: string;
+  summary: string;
+  points?: string[];
+  stack?: string[];
+  logo?: string;
+  logoWidth?: number;
+  logoHeight?: number;
+};
+
+const roster: RosterItem[] = [
+  {
+    phase: "Education",
+    accent: "teal",
+    title: "Thapar Institute",
+    meta: "B.E. Computer Engineering · Patiala, Punjab",
+    summary:
+      "Starting my engineering journey on campus, building the foundation for full-stack product work.",
+    logo: "/logo/thapar.webp",
+    logoWidth: 111,
+    logoHeight: 56,
+  },
+  {
+    phase: "Internship",
+    accent: "amber",
+    title: experiences[1].role,
+    meta: `${experiences[1].company} · ${experiences[1].period} · ${experiences[1].location}`,
+    summary: experiences[1].summary ?? "",
+    points: experiences[1].points,
+    stack: experiences[1].stack,
+    logo: experiences[1].logo,
+    logoWidth: experiences[1].logoWidth,
+    logoHeight: experiences[1].logoHeight,
+  },
+  {
+    phase: "Experience",
+    accent: "teal",
+    title: experiences[0].role,
+    meta: `${experiences[0].company} · ${experiences[0].period} · ${experiences[0].location}`,
+    summary: experiences[0].summary ?? "",
+    points: experiences[0].points,
+    stack: experiences[0].stack,
+    logo: experiences[0].logo,
+    logoWidth: experiences[0].logoWidth,
+    logoHeight: experiences[0].logoHeight,
+  },
+  {
+    phase: "Now",
+    accent: "amber",
+    title: "Open to opportunities",
+    meta: "Software Engineer · Available for roles and collaborations",
+    summary:
+      "Have a role, project, or idea in mind? I’d love to hear from you — I usually reply within a day.",
+  },
+];
 
 export default function Experience() {
   return (
-    <section id="experience" className="section-shell scroll-mt-24 py-20 sm:py-24">
-      <SectionHeading
-        eyebrow="Experience"
-        title="Where I've worked"
-        subtitle="Building products that matter — from enterprise platforms to research-driven systems."
-      />
+    <section id="experience" className="scroll-mt-24 py-20 sm:py-24">
+      <div className="section-shell">
+        <p className="label text-teal">Experience</p>
+        <h2 className="mt-4 font-display text-[clamp(28px,4vw,52px)] font-extrabold tracking-[-0.03em] text-ink">
+          Where I&apos;ve worked
+        </h2>
+        <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted">
+          Building products that matter — from enterprise platforms to
+          research-driven systems.
+        </p>
 
-      <div className="mx-auto mt-12 flex max-w-3xl flex-col gap-5">
-        {experiences.map((exp, i) => (
-          <motion.article
-            key={`${exp.company}-${exp.period}`}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.45, delay: i * 0.06 }}
-            className="surface relative overflow-hidden rounded-2xl p-6 shadow-soft transition-shadow duration-300 hover:shadow-lift sm:p-8"
-          >
-            <div
-              aria-hidden
-              className="absolute inset-y-0 left-0 w-1 bg-accent"
-            />
-
-            <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 pl-2">
-              <div>
-                <Image
-                  src={exp.logo}
-                  alt={exp.company}
-                  width={exp.logoWidth}
-                  height={exp.logoHeight}
-                  className="w-auto object-contain object-left"
-                  style={{ height: exp.logoHeight >= 48 ? 48 : 26 }}
-                />
-                <h3 className="mt-4 font-display text-lg font-semibold text-base-900 sm:text-xl">
-                  {exp.role}
-                </h3>
-                <p className="mt-1 text-sm text-base-500">
-                  {exp.company} · {exp.location}
-                </p>
-              </div>
-              <span className="shrink-0 rounded-md bg-base-50 px-2.5 py-1 text-xs font-medium text-base-700 ring-1 ring-base-200">
-                {exp.period}
-              </span>
-            </div>
-
-            {exp.summary && (
-              <p className="mt-4 pl-2 text-sm leading-relaxed text-base-700 sm:text-[0.95rem]">
-                {exp.summary}
-              </p>
-            )}
-
-            <ul className="mt-5 space-y-2.5 pl-2">
-              {exp.points.map((point) => (
-                <li
-                  key={point}
-                  className="flex gap-3 text-sm leading-relaxed text-base-700"
-                >
-                  <span
-                    aria-hidden
-                    className="mt-[0.45rem] h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
-                  />
-                  <span>{point}</span>
-                </li>
-              ))}
-            </ul>
-
-            <div className="mt-5 flex flex-wrap gap-2 pl-2">
-              {exp.stack.map((tech) => (
-                <span
-                  key={tech}
-                  className="rounded-md bg-base-50 px-2.5 py-1 text-xs font-medium text-base-700 ring-1 ring-base-200"
-                >
-                  {tech}
+        <div className="mt-12">
+          {roster.map((item, index) => (
+            <motion.article
+              key={item.title}
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{
+                duration: 0.45,
+                delay: index * 0.05,
+                ease: [0.23, 1, 0.32, 1],
+              }}
+              className="group border-t border-line px-0 py-8 transition-colors duration-300 hover:bg-white/[0.02] sm:px-8"
+            >
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="max-w-3xl">
+                  <p
+                    className={`label ${
+                      item.accent === "amber" ? "text-amber" : "text-teal"
+                    }`}
+                  >
+                    {item.phase}
+                  </p>
+                  <h3 className="mt-3 font-display text-4xl font-extrabold tracking-[-0.03em] text-ink">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 text-sm text-muted">{item.meta}</p>
+                </div>
+                <span className="font-display text-4xl font-extrabold tracking-[-0.04em] text-ink/20">
+                  {String(index + 1).padStart(2, "0")}
                 </span>
-              ))}
-            </div>
-          </motion.article>
-        ))}
+              </div>
+
+              {item.logo && item.logoWidth && item.logoHeight && (
+                <div className="mt-5">
+                  <Image
+                    src={item.logo}
+                    alt=""
+                    width={item.logoWidth}
+                    height={item.logoHeight}
+                    className="h-9 w-auto rounded-md bg-ink/90 object-contain object-left px-2 py-1"
+                  />
+                </div>
+              )}
+
+              <p className="mt-4 max-w-3xl text-sm leading-relaxed text-muted sm:text-[0.95rem]">
+                {item.summary}
+              </p>
+
+              {item.points && (
+                <ul className="mt-4 max-w-3xl space-y-2">
+                  {item.points.map((point) => (
+                    <li
+                      key={point}
+                      className="flex gap-3 text-sm leading-relaxed text-muted"
+                    >
+                      <span
+                        aria-hidden
+                        className="mt-[0.45rem] h-1.5 w-1.5 shrink-0 rounded-full bg-amber"
+                      />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {item.stack && (
+                <div className="mt-5 flex flex-wrap gap-2">
+                  {item.stack.map((tech) => (
+                    <span
+                      key={tech}
+                      className="rounded-full border border-line px-3 py-1 text-xs text-muted"
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </motion.article>
+          ))}
+        </div>
       </div>
     </section>
   );

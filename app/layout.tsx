@@ -1,16 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, Syne } from "next/font/google";
+import { Sora, Syne } from "next/font/google";
 import "./globals.css";
 import Preloader from "@/components/Preloader";
 
-const dmSans = DM_Sans({
+const sora = Sora({
   subsets: ["latin"],
-  variable: "--font-dm-sans",
+  weight: ["400", "600"],
+  variable: "--font-sora",
   display: "swap",
 });
 
 const syne = Syne({
   subsets: ["latin"],
+  weight: ["700", "800"],
   variable: "--font-syne",
   display: "swap",
 });
@@ -62,7 +64,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#F7F8FA",
+  themeColor: "#0A0C0E",
   width: "device-width",
   initialScale: 1,
 };
@@ -71,7 +73,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${dmSans.variable} ${syne.variable}`}>
+    <html lang="en" className={`${sora.variable} ${syne.variable}`}>
       <head>
         <link
           rel="preload"
@@ -98,7 +100,7 @@ export default function RootLayout({
           type="image/webp"
         />
       </head>
-      <body className="font-sans antialiased text-base-900">
+      <body className="bg-ground font-sans text-ink antialiased">
         <Preloader />
         {children}
       </body>

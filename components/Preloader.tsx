@@ -151,12 +151,12 @@ export default function Preloader() {
         >
           {/* Match main site theme so the handoff feels continuous */}
           <div className="bg-wash absolute inset-0" />
-          <div className="bg-noise absolute inset-0 opacity-[0.025] mix-blend-multiply" />
+          <div className="bg-noise absolute inset-0 opacity-[0.045] mix-blend-soft-light" />
 
           <div className="relative flex w-full max-w-6xl flex-col items-center">
             <div className="mb-5 flex w-full items-center justify-center sm:mb-7">
-              <span className="inline-flex items-center gap-3 rounded-full border border-base-200 bg-white px-4 py-2 shadow-sm">
-                <span className="relative h-7 w-7 overflow-hidden rounded-full ring-1 ring-base-200">
+              <span className="inline-flex items-center gap-3 rounded-full border border-line bg-surface px-4 py-2">
+                <span className="relative h-7 w-7 overflow-hidden rounded-full ring-1 ring-line">
                   <Image
                     src="/images/mine.webp"
                     alt="Chinmay Mittal"
@@ -166,25 +166,25 @@ export default function Preloader() {
                     priority
                   />
                 </span>
-                <span className="text-sm font-medium text-base-700">
+                <span className="text-sm font-medium text-ink">
                   Chinmay Mittal
                 </span>
               </span>
             </div>
 
             <div className="mb-6 text-center sm:mb-8">
-              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">
+              <p className="label text-amber">
                 Intro
               </p>
-              <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-base-900 sm:text-5xl lg:text-6xl">
+              <h2 className="mt-2 font-display text-3xl font-extrabold tracking-[-0.03em] text-ink sm:text-5xl lg:text-6xl">
                 A quick look at my{" "}
-                <span className="text-accent">journey</span>
+                <span className="italic text-amber">journey</span>
               </h2>
             </div>
 
-            <div className="relative h-[min(58vh,560px)] w-full overflow-hidden rounded-2xl border border-base-200 bg-base-100 shadow-lift sm:h-[min(64vh,680px)] sm:rounded-3xl lg:h-[min(68vh,740px)]">
+            <div className="relative h-[min(58vh,560px)] w-full overflow-hidden rounded-2xl border border-line bg-surface shadow-lift sm:h-[min(64vh,680px)] sm:rounded-3xl lg:h-[min(68vh,740px)]">
               {!ready && (
-                <div className="absolute inset-0 animate-pulse bg-base-100" />
+                <div className="absolute inset-0 animate-pulse bg-surface" />
               )}
 
               <AnimatePresence initial={false} mode="sync">
@@ -221,7 +221,7 @@ export default function Preloader() {
                     </motion.div>
 
                     {/* Soft bottom shade only — keeps captions readable without a dark theme */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-base-900/75 via-base-900/20 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-ground/80 via-ground/25 to-transparent" />
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -236,13 +236,13 @@ export default function Preloader() {
                       exit={{ opacity: 0, y: -10 }}
                       transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
                     >
-                      <span className="text-[11px] font-semibold uppercase tracking-[0.24em] text-accent-soft sm:text-xs">
+                      <span className="label text-amber">
                         {active.tag}
                       </span>
-                      <h3 className="mt-2 font-display text-3xl font-bold leading-tight text-white sm:text-4xl lg:text-5xl">
+                      <h3 className="mt-2 font-display text-3xl font-extrabold leading-tight tracking-[-0.03em] text-ink sm:text-4xl lg:text-5xl">
                         {active.title}
                       </h3>
-                      <p className="mt-2 max-w-2xl text-sm text-white/80 sm:text-lg">
+                      <p className="mt-2 max-w-2xl text-sm text-ink/80 sm:text-lg">
                         {active.subtitle}
                       </p>
                     </motion.div>
@@ -255,10 +255,10 @@ export default function Preloader() {
               {journey.map((_, idx) => (
                 <div
                   key={idx}
-                  className="h-1 flex-1 overflow-hidden rounded-full bg-base-200"
+                  className="h-1 flex-1 overflow-hidden rounded-full bg-line"
                 >
                   <motion.div
-                    className="h-full origin-left rounded-full bg-accent"
+                    className="h-full origin-left rounded-full bg-amber"
                     initial={false}
                     animate={{
                       scaleX: !ready

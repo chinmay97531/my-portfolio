@@ -2,33 +2,165 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useTransform,
+  animate,
+} from "framer-motion";
 import { ArrowUpRight, Radio } from "lucide-react";
 import { projects, type Project } from "@/lib/data";
-import { SectionHeading } from "./Skills";
 
 const PREVIEW_WIDTH = 1280;
 const PREVIEW_HEIGHT = 800;
+const THROW_THRESHOLD = 0.15;
 
 export default function Projects() {
   return (
-    <section id="projects" className="section-shell scroll-mt-24 py-20 sm:py-24">
-      <SectionHeading
-        eyebrow="Work"
-        title="Selected projects"
-        subtitle="Products and experiments I've designed and shipped — from AI tools to full-stack apps."
-      />
-
-      <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {projects.map((project, i) => (
-          <ProjectCard key={project.title} project={project} index={i} />
-        ))}
-      </div>
-    </section>
+    <div id="projects" className="scroll-mt-24">
+      <ThrowableDeck />
+      <ProjectIndex />
+    </div>
   );
 }
 
-function ProjectCard({ project, index }: { project: Project; index: number }) {
+function ThrowableDeck() {
+  const reduced = useReducedMotion() ?? false;
+  const [order, setOrder] = useState(() => projects.map((_, i) => i));
+
+  const throwCard = (direction: 1 | -1) => {
+    setOrder((current) => {
+      if (current.length <= 1) return current;
+      const [top, ...rest] = current;
+      return [...rest, top];
+    });
+    void direction;
+  };
+
+  if (reduced) {
+    return (
+      <div className="relative mx-auto aspect-square w-full max-w-[400px]">
+        {order
+          .slice(0, 4)
+          .map((projectIndex, stackIndex) => (
+            <div
+              key={projects[projectIndex].title}
+              className="absolute inset-0 overflow-hidden rounded-[4px] border border-line bg-surface shadow-lift"
+              style={{
+                y: undefined,
+                transform: `translateY(${stackIndex * 8}px) rotate(${stackIndex * 2.4 - 2}deg) scale(${1 - stackIndex * 0.03})`,
+                zIndex: 10 - stackIndex,
+              }}
+            >
+              {stackIndex === 0 ? (
+                <ProjectFace project={projects[projectIndex]} />
+              ) : null}
+            </div>
+          ))
+          .reverse()}
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative mx-auto aspect-square w-full max-w-[400px]">
+      {order
+        .slice(0, 4)
+        .map((projectIndex, stackIndex) => {
+          const project = projects[projectIndex];
+          const isTop = stackIndex === 0;
+          return (
+            <DeckCard
+              key={`${project.title}-${projectIndex}-${order.join("-")}`}
+              project={project}
+              stackIndex={stackIndex}
+              interactive={isTop}
+              onThrow={throwCard}
+            />
+          );
+        })
+        .reverse()}
+    </div>
+  );
+}
+
+function DeckCard({
+  project,
+  stackIndex,
+  interactive,
+  onThrow,
+}: {
+  project: Project;
+  stackIndex: number;
+  interactive: boolean;
+  onThrow: (direction: 1 | -1) => void;
+}) {
+  const x = useMotionValue(0);
+  const rotate = useTransform(x, [-220, 0, 220], [-18, stackIndex * 2 - 2, 18]);
+  const [dragging, setDragging] = useState(false);
+  const dragged = useRef(false);
+  const offset = stackIndex * 8;
+  const baseRotate = stackIndex * 2.4 - 2;
+
+  const finishThrow = (direction: 1 | -1) => {
+    animate(x, direction * 600, {
+      duration: 0.6,
+      ease: [0.23, 1, 0.32, 1],
+    });
+    window.setTimeout(() => onThrow(direction), 280);
+  };
+
+  return (
+    <motion.article
+      className={`absolute inset-0 overflow-hidden rounded-[4px] border border-line bg-surface shadow-lift ${
+        interactive ? (dragging ? "cursor-grabbing" : "cursor-grab") : ""
+      }`}
+      style={{
+        x: interactive ? x : 0,
+        rotate: interactive ? rotate : baseRotate,
+        y: offset,
+        scale: 1 - stackIndex * 0.03,
+        zIndex: 10 - stackIndex,
+        touchAction: interactive ? "none" : "auto",
+      }}
+      drag={interactive ? "x" : false}
+      dragConstraints={{ left: 0, right: 0 }}
+      dragElastic={0.9}
+      onDragStart={() => {
+        dragged.current = true;
+        setDragging(true);
+      }}
+      onDragEnd={(_, info) => {
+        setDragging(false);
+        window.setTimeout(() => {
+          dragged.current = false;
+        }, 0);
+        const width = 400;
+        if (Math.abs(info.offset.x) > width * THROW_THRESHOLD) {
+          finishThrow(info.offset.x > 0 ? 1 : -1);
+        } else {
+          animate(x, 0, { duration: 0.6, ease: [0.23, 1, 0.32, 1] });
+        }
+      }}
+    >
+      <ProjectFace
+        project={project}
+        onNavigate={(event) => {
+          if (dragged.current) event.preventDefault();
+        }}
+      />
+    </motion.article>
+  );
+}
+
+function ProjectFace({
+  project,
+  onNavigate,
+}: {
+  project: Project;
+  onNavigate?: (event: React.MouseEvent<HTMLAnchorElement>) => void;
+}) {
   const reduced = useReducedMotion() ?? false;
   const [hovered, setHovered] = useState(false);
   const [loadLive, setLoadLive] = useState(false);
@@ -44,12 +176,10 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
   useEffect(() => {
     const el = mediaRef.current;
     if (!el) return;
-
     const updateScale = () => {
       const width = el.clientWidth || PREVIEW_WIDTH * 0.3;
       setScale(width / PREVIEW_WIDTH);
     };
-
     updateScale();
     const ro = new ResizeObserver(updateScale);
     ro.observe(el);
@@ -66,7 +196,6 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
   const onEnter = () => {
     setHovered(true);
     if (!hasLive || liveFailed) return;
-
     hoverTimer.current = setTimeout(() => {
       setLoadLive(true);
       if (failTimer.current) clearTimeout(failTimer.current);
@@ -84,25 +213,19 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
   const showLive = hasLive && loadLive && liveReady && !liveFailed && hovered;
 
   return (
-    <motion.a
+    <a
       href={project.href}
       target="_blank"
       rel="noopener noreferrer"
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.45, delay: (index % 3) * 0.08 }}
       onMouseEnter={onEnter}
       onMouseLeave={onLeave}
       onFocus={onEnter}
       onBlur={onLeave}
-      className="group surface relative flex flex-col overflow-hidden rounded-2xl shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-lift"
+      className="relative block h-full w-full"
+      draggable={false}
+      onClick={onNavigate}
     >
-      <div
-        ref={mediaRef}
-        className="relative aspect-video overflow-hidden bg-base-100"
-      >
-        {/* Cover — slow “live photo” motion while hovered */}
+      <div ref={mediaRef} className="absolute inset-0">
         <div
           className={`absolute inset-0 transition-opacity duration-500 ${
             showLive ? "opacity-0" : "opacity-100"
@@ -112,14 +235,12 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
             src={project.image}
             alt={project.title}
             fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className={`object-cover ${
-              hovered && !reduced ? "animate-live-pan" : "scale-105"
-            }`}
+            sizes="400px"
+            className="object-cover"
+            draggable={false}
           />
         </div>
 
-        {/* Live site preview */}
         {hasLive && loadLive && !liveFailed && (
           <div
             className={`absolute inset-0 overflow-hidden transition-opacity duration-500 ${
@@ -137,54 +258,75 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
                 setLiveReady(true);
                 if (failTimer.current) clearTimeout(failTimer.current);
               }}
-              className="pointer-events-none absolute left-0 top-0 origin-top-left border-0 bg-base-100"
+              className="pointer-events-none absolute left-0 top-0 origin-top-left border-0 bg-surface"
               style={{
                 width: PREVIEW_WIDTH,
                 height: PREVIEW_HEIGHT,
                 transform: `scale(${scale})`,
               }}
             />
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-base-900/40 to-transparent" />
           </div>
         )}
 
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent to-[rgba(16,19,23,0.9)]" />
+
         {hasLive && !liveFailed && (
           <span
-            className={`absolute left-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-md border border-white/20 bg-base-900/70 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-white backdrop-blur-sm transition-opacity duration-300 ${
+            className={`absolute left-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-full border border-line bg-ground/70 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-ink backdrop-blur-sm transition-opacity duration-300 ${
               hovered ? "opacity-100" : "opacity-0"
             }`}
           >
-            <Radio size={10} className="text-accent-soft" />
+            <Radio size={10} className="text-amber" />
             Live
           </span>
         )}
-      </div>
 
-      <div className="flex flex-1 flex-col p-5">
-        <div className="flex items-start justify-between gap-3">
-          <h3 className="font-display text-lg font-semibold text-base-900">
+        <div className="absolute inset-x-0 bottom-0 z-10 p-5">
+          <p className="label text-amber">{project.tags[0]}</p>
+          <h3 className="mt-2 font-display text-2xl font-extrabold tracking-[-0.03em] text-ink">
             {project.title}
           </h3>
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-base-200 bg-base-50 text-base-700 transition-all group-hover:border-accent group-hover:bg-accent group-hover:text-white">
-            <ArrowUpRight size={15} />
-          </span>
-        </div>
-
-        <p className="mt-2 flex-1 text-sm leading-relaxed text-base-500">
-          {project.description}
-        </p>
-
-        <div className="mt-4 flex flex-wrap gap-1.5">
-          {project.tags.map((tag) => (
-            <span
-              key={tag}
-              className="rounded-md bg-base-50 px-2 py-0.5 text-[11px] font-medium text-base-700 ring-1 ring-base-200"
-            >
-              {tag}
-            </span>
-          ))}
+          <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">
+            {project.description}
+          </p>
         </div>
       </div>
-    </motion.a>
+    </a>
+  );
+}
+
+function ProjectIndex() {
+  return (
+    <div className="mt-10 grid gap-3 sm:grid-cols-2">
+      {projects.map((project, index) => (
+        <a
+          key={project.title}
+          href={project.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="group flex items-start justify-between gap-3 border-t border-line py-4 transition-colors hover:bg-white/[0.02]"
+        >
+          <div>
+            <p className="label text-teal">
+              {String(index + 1).padStart(2, "0")}
+            </p>
+            <h3 className="mt-1 font-display text-lg font-bold tracking-[-0.03em] text-ink">
+              {project.title}
+            </h3>
+            <p className="mt-1 text-sm text-muted">{project.description}</p>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {project.tags.map((tag) => (
+                <span key={tag} className="label text-[10px] text-muted">
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </div>
+          <span className="mt-1 grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line text-ink/70 transition-colors group-hover:border-ink group-hover:bg-ink group-hover:text-ground">
+            <ArrowUpRight size={14} />
+          </span>
+        </a>
+      ))}
+    </div>
   );
 }
